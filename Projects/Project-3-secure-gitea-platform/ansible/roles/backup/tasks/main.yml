@@ -1,0 +1,27 @@
+---
+- name: Create scripts directory on server
+  file:
+    path: /opt/gitea/scripts
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+
+- name: Install backup and restore scripts
+  copy:
+    src: "{{ playbook_dir }}/../scripts/{{ item }}"
+    dest: "/opt/gitea/scripts/{{ item }}"
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - backup-gitea.sh
+    - restore-gitea.sh
+
+- name: Configure daily automated cron job for Gitea backups
+  cron:
+    name: "Automated Gitea S3 Backup"
+    minute: "0"
+    hour: "2"
+    user: root
+    job: "/opt/gitea/scripts/backup-gitea.sh >> /var/log/gitea-backup.log 2>&1"

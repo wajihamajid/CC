@@ -1,0 +1,9 @@
+---
+- name: Configure Secure Gitea Collaboration Platform
+  hosts: gitea_servers
+  become: true
+  roles:
+    - docker
+    - gitea
+    - nginx_tls
+    - backup

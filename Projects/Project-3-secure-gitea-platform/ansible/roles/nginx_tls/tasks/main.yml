@@ -1,0 +1,81 @@
+---
+- name: Install Nginx
+  apt:
+    name: nginx
+    state: present
+
+- name: Create SSL certificate directory
+  file:
+    path: /etc/nginx/ssl
+    state: directory
+    mode: "0700"
+
+- name: Generate self-signed TLS certificate for Nginx
+  command: >
+    openssl req -x509 -nodes -days 365 -newkey rsa:2048
+    -keyout /etc/nginx/ssl/gitea.key
+    -out /etc/nginx/ssl/gitea.crt
+    -subj "/C=PK/ST=Punjab/L=Wah/O=Project3/CN={{ gitea_domain }}"
+  args:
+    creates: /etc/nginx/ssl/gitea.crt
+
+- name: Set secure permissions on TLS private key
+  file:
+    path: /etc/nginx/ssl/gitea.key
+    mode: "0600"
+
+- name: Remove default Nginx site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload Nginx
+
+- name: Configure Nginx reverse proxy for Gitea
+  template:
+    src: gitea.conf.j2
+    dest: /etc/nginx/sites-available/gitea.conf
+    mode: "0644"
+  notify: Reload Nginx
+
+- name: Enable Gitea Nginx site
+  file:
+    src: /etc/nginx/sites-available/gitea.conf
+    dest: /etc/nginx/sites-enabled/gitea.conf
+    state: link
+  notify: Reload Nginx
+
+- name: Ensure Nginx is running and enabled
+  service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Configure UFW default deny incoming
+  ufw:
+    direction: incoming
+    policy: deny
+
+- name: Configure UFW default allow outgoing
+  ufw:
+    direction: outgoing
+    policy: allow
+
+- name: Allow SSH in UFW from admin IP
+  ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+    from_ip: "{{ admin_ip }}"
+
+- name: Allow HTTP and HTTPS in UFW
+  ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop:
+    - "80"
+    - "443"
+
+- name: Enable UFW firewall
+  ufw:
+    state: enabled
