@@ -1,0 +1,6 @@
+gitea_domain: "3.106.239.29"
+gitea_app_name: "Secure Gitea Collaboration Platform"
+gitea_dir: "/opt/gitea"
+backup_bucket: "project3-gitea-dev-backups-0ae20837"
+aws_region: "ap-southeast-2"
+admin_ip: "125.209.103.118"

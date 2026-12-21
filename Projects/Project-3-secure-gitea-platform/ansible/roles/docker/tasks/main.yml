@@ -1,0 +1,36 @@
+---
+- name: Install Docker, Docker Compose, UFW, OpenSSL, and utilities
+  apt:
+    name:
+      - docker.io
+      - docker-compose-v2
+      - ufw
+      - openssl
+      - tar
+      - gzip
+      - curl
+    state: present
+    update_cache: true
+
+- name: Install AWS CLI via snap
+  command: snap install aws-cli --classic
+  args:
+    creates: /snap/bin/aws
+
+- name: Symlink aws binary to /usr/local/bin/aws
+  file:
+    src: /snap/bin/aws
+    dest: /usr/local/bin/aws
+    state: link
+
+- name: Ensure Docker service is enabled and running
+  service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Add ubuntu user to docker group
+  user:
+    name: ubuntu
+    groups: docker
+    append: true
