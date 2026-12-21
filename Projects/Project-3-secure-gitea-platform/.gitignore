@@ -1,0 +1,35 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+crash.log
+crash.*.log
+
+# Credentials and private keys
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+.aws/
+.env
+.env.*
+!.env.example
+
+# Ansible
+*.retry
+
+# Python
+__pycache__/
+*.pyc
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Operating system
+.DS_Store
+Thumbs.db
