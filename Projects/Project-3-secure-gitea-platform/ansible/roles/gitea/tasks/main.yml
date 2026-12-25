@@ -1,0 +1,26 @@
+---
+- name: Create Gitea application and persistent data directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+  loop:
+    - "{{ gitea_dir }}"
+    - "{{ gitea_dir }}/data"
+
+- name: Deploy docker-compose.yml for Gitea
+  copy:
+    src: "{{ playbook_dir }}/../compose/docker-compose.yml"
+    dest: "{{ gitea_dir }}/docker-compose.yml"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Start Gitea container with Docker Compose
+  command: docker compose up -d
+  args:
+    chdir: "{{ gitea_dir }}"
+  register: compose_out
+  changed_when: "'Started' in compose_out.stderr or 'Created' in compose_out.stderr"
